@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CaseStudyView from '../../../components/CaseStudyView.astro';
+import { PRODUCTS, type ProductData } from '../../../data/products';
+
+export function getStaticPaths() {
+  return PRODUCTS.map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}
+
+interface Props {
+  product: ProductData;
+}
+
+const { product } = Astro.props;
+---
+
+<BaseLayout
+  title={`${product.title.en} | Outlines of Everyday ID Portfolio`}
+  description={product.tagline.en}
+  lang="en"
+  currentPath={`/work/${product.slug}`}
+>
+  <CaseStudyView product={product} lang="en" />
+</BaseLayout>

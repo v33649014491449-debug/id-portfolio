@@ -1,0 +1,542 @@
+---
+import type { Lang } from '../data/products';
+
+interface Props {
+  slug: string;
+  lang: Lang;
+  posterUrl: string;
+}
+
+const { slug, lang, posterUrl } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const glbUrl = `${base}/models/${slug}.glb`;
+---
+
+<div class="viewer-shell no-print" data-glb={glbUrl} data-lang={lang}>
+  <div class="viewer-topbar">
+    <div class="eyebrow">
+      {lang === 'zh' ? '实时 3D 交互检视与工程爆炸台 · WebGL' : 'Interactive 3D Studio & Exploded Assembly · WebGL'}
+    </div>
+    <div class="viewer-modes">
+      <button type="button" class="v-btn active" data-mode="pbr">
+        {lang === 'zh' ? '真实材质 PBR' : 'Studio PBR'}
+      </button>
+      <button type="button" class="v-btn" data-mode="clay">
+        {lang === 'zh' ? '素白模 Clay' : 'Clay Study'}
+      </button>
+      <button type="button" class="v-btn" data-mode="wire">
+        {lang === 'zh' ? '线框拓扑 Wire' : 'Wireframe'}
+      </button>
+    </div>
+  </div>
+
+  <div class="viewer-stage">
+    <canvas class="viewer-canvas"></canvas>
+    <div class="viewer-loading">
+      <img src={posterUrl} alt={slug} class="viewer-poster" loading="lazy" />
+      <div class="viewer-badge">
+        <span class="mono">{lang === 'zh' ? '正在载入交互 3D 模型…' : 'Loading interactive 3D GLB…'}</span>
+      </div>
+    </div>
+    <div class="viewer-hint mono">
+      {lang === 'zh' ? '拖拽旋转 · 滚轮缩放 · 右键平移' : 'Drag to orbit · Scroll to zoom · Right-drag to pan'}
+    </div>
+  </div>
+
+  <div class="viewer-controls">
+    <div class="explode-group">
+      <button type="button" class="v-btn v-btn-accent" data-action="toggle-explode">
+        {lang === 'zh' ? '一键爆炸拆解' : 'Explode Assembly'}
+      </button>
+      <label class="slider-wrap">
+        <span class="mono">{lang === 'zh' ? '拆解行程' : 'EXPLODE'}</span>
+        <input type="range" min="0" max="100" value="0" class="explode-slider" />
+        <span class="mono explode-val">0%</span>
+      </label>
+    </div>
+
+    <div class="camera-group">
+      <button type="button" class="v-btn active" data-action="autorotate">
+        {lang === 'zh' ? '自动缓转' : 'Auto-Rotate'}
+      </button>
+      <button type="button" class="v-btn" data-action="reset">
+        {lang === 'zh' ? '复位视角' : 'Reset View'}
+      </button>
+    </div>
+  </div>
+
+  <div class="viewer-parts-bar" hidden>
+    <span class="mono" style="margin-right:6px;">
+      {lang === 'zh' ? '悬停高亮零件：' : 'Hover part to highlight:'}
+    </span>
+    <div class="viewer-parts-list"></div>
+  </div>
+</div>
+
+<style>
+  .viewer-shell {
+    background: #ece8de;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .viewer-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--line);
+  }
+  .viewer-modes, .camera-group, .explode-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .v-btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .v-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .v-btn.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .v-btn-accent {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .v-btn-accent.active,
+  .v-btn-accent:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .viewer-stage {
+    position: relative;
+    height: clamp(380px, 54vw, 560px);
+    background: radial-gradient(circle at 50% 42%, #f4f1e9 0%, #ded9ce 100%);
+  }
+  .viewer-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  .viewer-canvas:active {
+    cursor: grabbing;
+  }
+  .viewer-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8e3d9;
+    transition: opacity 0.35s ease;
+  }
+  .viewer-loading.loaded {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .viewer-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+    filter: blur(4px);
+  }
+  .viewer-badge {
+    position: relative;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(246, 244, 238, 0.92);
+    border: 1px solid var(--line-strong);
+  }
+  .viewer-hint {
+    position: absolute;
+    bottom: 14px;
+    right: 18px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(246, 244, 238, 0.78);
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+    font-size: 11px;
+  }
+  .viewer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    background: var(--bg-card);
+    border-top: 1px solid var(--line);
+  }
+  .slider-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .explode-slider {
+    width: 170px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .viewer-parts-bar {
+    padding: 12px 20px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .viewer-parts-bar[hidden] {
+    display: none;
+  }
+  .viewer-parts-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  :global(.part-chip) {
+    font-size: 11.5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-card);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  :global(.part-chip:hover),
+  :global(.part-chip.hl) {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+</style>
+
+<script>
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+  interface PartRecord {
+    node: THREE.Object3D;
+    basePos: THREE.Vector3;
+    offset: THREE.Vector3; // in Three.js Y-up metres!
+    internal: boolean;
+    label: string;
+    meshes: THREE.Mesh[];
+  }
+
+  function makeShadowTexture(): THREE.CanvasTexture {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const g = c.getContext('2d')!;
+    const grad = g.createRadialGradient(128, 128, 12, 128, 128, 124);
+    grad.addColorStop(0, 'rgba(25, 24, 22, 0.24)');
+    grad.addColorStop(0.55, 'rgba(25, 24, 22, 0.08)');
+    grad.addColorStop(1, 'rgba(25, 24, 22, 0.0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function initShell(shell: HTMLElement) {
+    if (shell.dataset.ready === '1') return;
+    shell.dataset.ready = '1';
+
+    const glbUrl = shell.dataset.glb!;
+    const lang = shell.dataset.lang || 'zh';
+    const canvas = shell.querySelector<HTMLCanvasElement>('.viewer-canvas')!;
+    const stage = shell.querySelector<HTMLElement>('.viewer-stage')!;
+    const loadingEl = shell.querySelector<HTMLElement>('.viewer-loading')!;
+    const slider = shell.querySelector<HTMLInputElement>('.explode-slider')!;
+    const valEl = shell.querySelector<HTMLElement>('.explode-val')!;
+    const btnExplode = shell.querySelector<HTMLButtonElement>('[data-action="toggle-explode"]')!;
+    const btnAuto = shell.querySelector<HTMLButtonElement>('[data-action="autorotate"]')!;
+    const btnReset = shell.querySelector<HTMLButtonElement>('[data-action="reset"]')!;
+    const partsBar = shell.querySelector<HTMLElement>('.viewer-parts-bar')!;
+    const partsList = shell.querySelector<HTMLElement>('.viewer-parts-list')!;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.02;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+
+    const dirKey = new THREE.DirectionalLight(0xfff7ec, 1.35);
+    dirKey.position.set(-1.5, 2.2, 1.6);
+    scene.add(dirKey);
+
+    const dirRim = new THREE.DirectionalLight(0xf2f6ff, 0.85);
+    dirRim.position.set(1.4, 1.5, -1.6);
+    scene.add(dirRim);
+
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 20);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.1;
+    controls.minDistance = 0.12;
+    controls.maxDistance = 2.2;
+
+    const clayMat = new THREE.MeshStandardMaterial({
+      color: 0xd6d1c7,
+      roughness: 0.58,
+      metalness: 0.02,
+    });
+    const wireMat = new THREE.MeshBasicMaterial({
+      color: 0x262422,
+      wireframe: true,
+    });
+    const highlightMat = new THREE.MeshStandardMaterial({
+      color: 0xd47644,
+      roughness: 0.35,
+      metalness: 0.15,
+      emissive: new THREE.Color(0x4a200c),
+    });
+
+    const origMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+    const parts: PartRecord[] = [];
+    let currentExplode = 0;
+    let targetExplode = 0;
+    let currentMode: 'pbr' | 'clay' | 'wire' = 'pbr';
+    let highlightedPart: PartRecord | null = null;
+    let defaultCamPos = new THREE.Vector3(0.28, 0.22, 0.34);
+    let defaultTarget = new THREE.Vector3(0, 0.06, 0);
+
+    function resize() {
+      const w = stage.clientWidth || 640;
+      const h = stage.clientHeight || 440;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(stage);
+
+    function applyShading() {
+      origMaterials.forEach((orig, mesh) => {
+        if (highlightedPart && highlightedPart.meshes.includes(mesh)) {
+          mesh.material = highlightMat;
+          return;
+        }
+        if (currentMode === 'clay') mesh.material = clayMat;
+        else if (currentMode === 'wire') mesh.material = wireMat;
+        else mesh.material = orig;
+      });
+    }
+
+    const loader = new GLTFLoader();
+    loader.load(
+      glbUrl,
+      (gltf) => {
+        const root = gltf.scene;
+        scene.add(root);
+
+        root.traverse((obj) => {
+          if ((obj as THREE.Mesh).isMesh) {
+            const m = obj as THREE.Mesh;
+            origMaterials.set(m, m.material);
+          }
+        });
+
+        // Register parts that carry Blender custom properties (exported via export_extras=True)
+        root.traverse((obj) => {
+          const ud = obj.userData;
+          if (ud && typeof ud.part === 'string') {
+            // Note: Blender Z-up (x, y, z) maps to glTF Y-up (x, z, -y)
+            const bx = Number(ud.explode_x ?? 0) * 0.001;
+            const by = Number(ud.explode_y ?? 0) * 0.001;
+            const bz = Number(ud.explode_z ?? ud.explode ?? 0) * 0.001;
+            const offset = new THREE.Vector3(bx, bz, -by);
+            const meshes: THREE.Mesh[] = [];
+            obj.traverse((c) => {
+              if ((c as THREE.Mesh).isMesh) meshes.push(c as THREE.Mesh);
+            });
+            const rawLabel = String(ud.label || ud.part);
+            const split = rawLabel.split('·').map((s) => s.trim());
+            const cleanLabel = lang === 'zh' ? (split[1] || split[0]) : split[0];
+            parts.push({
+              node: obj,
+              basePos: obj.position.clone(),
+              offset,
+              internal: Boolean(ud.internal),
+              label: cleanLabel,
+              meshes,
+            });
+          }
+        });
+
+        // Frame model & add soft contact shadow disc
+        const box = new THREE.Box3().setFromObject(root);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z, 0.08);
+
+        const shadowGeo = new THREE.PlaneGeometry(maxDim * 2.2, maxDim * 2.2);
+        const shadowMat = new THREE.MeshBasicMaterial({
+          map: makeShadowTexture(),
+          transparent: true,
+          depthWrite: false,
+        });
+        const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+        shadowMesh.rotation.x = -Math.PI / 2;
+        shadowMesh.position.set(center.x, box.min.y - 0.002, center.z);
+        scene.add(shadowMesh);
+
+        defaultTarget.copy(center);
+        const dist = maxDim * 2.05;
+        defaultCamPos.set(center.x - dist * 0.62, center.y + dist * 0.48, center.z + dist * 0.85);
+        camera.position.copy(defaultCamPos);
+        controls.target.copy(defaultTarget);
+        controls.update();
+
+        // Hide internal parts at explode=0
+        parts.forEach((p) => {
+          if (p.internal) p.node.visible = false;
+        });
+
+        // Build interactive part chips
+        if (parts.length > 0) {
+          partsBar.hidden = false;
+          parts.forEach((p) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'part-chip';
+            chip.textContent = p.label;
+            chip.addEventListener('mouseenter', () => {
+              highlightedPart = p;
+              chip.classList.add('hl');
+              if (p.internal && targetExplode < 0.35) {
+                setExplodeTarget(0.75);
+              }
+              applyShading();
+            });
+            chip.addEventListener('mouseleave', () => {
+              highlightedPart = null;
+              chip.classList.remove('hl');
+              applyShading();
+            });
+            partsList.appendChild(chip);
+          });
+        }
+
+        loadingEl.classList.add('loaded');
+      },
+      undefined,
+      (err) => {
+        console.error('GLB load error:', err);
+      }
+    );
+
+    function setExplodeTarget(t: number) {
+      targetExplode = Math.max(0, Math.min(1, t));
+      const pct = Math.round(targetExplode * 100);
+      slider.value = String(pct);
+      valEl.textContent = `${pct}%`;
+      btnExplode.classList.toggle('active', targetExplode > 0.05);
+    }
+
+    slider.addEventListener('input', () => {
+      setExplodeTarget(Number(slider.value) / 100);
+    });
+
+    btnExplode.addEventListener('click', () => {
+      setExplodeTarget(targetExplode > 0.2 ? 0 : 0.85);
+    });
+
+    btnAuto.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      btnAuto.classList.toggle('active', controls.autoRotate);
+    });
+
+    btnReset.addEventListener('click', () => {
+      setExplodeTarget(0);
+      camera.position.copy(defaultCamPos);
+      controls.target.copy(defaultTarget);
+      controls.update();
+    });
+
+    shell.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.mode as 'pbr' | 'clay' | 'wire';
+        shell.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+        applyShading();
+      });
+    });
+
+    let visibleInViewport = true;
+    const visObs = new IntersectionObserver((entries) => {
+      visibleInViewport = entries[0]?.isIntersecting ?? true;
+    });
+    visObs.observe(shell);
+
+    function tick() {
+      requestAnimationFrame(tick);
+      if (!visibleInViewport) return;
+
+      if (Math.abs(currentExplode - targetExplode) > 0.0008) {
+        currentExplode += (targetExplode - currentExplode) * 0.11;
+        parts.forEach((p) => {
+          p.node.position.copy(p.basePos).addScaledVector(p.offset, currentExplode);
+          if (p.internal) {
+            p.node.visible = currentExplode > 0.03;
+          }
+        });
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    tick();
+  }
+
+  function bootAll() {
+    const shells = document.querySelectorAll<HTMLElement>('.viewer-shell');
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            initShell(e.target as HTMLElement);
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { rootMargin: '250px' }
+    );
+    shells.forEach((s) => io.observe(s));
+  }
+
+  bootAll();
+  document.addEventListener('astro:page-load', bootAll);
+</script>

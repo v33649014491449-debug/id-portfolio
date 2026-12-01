@@ -1,0 +1,140 @@
+---
+import EcosystemExplorer from './EcosystemExplorer.astro';
+import { TWELVE_WEEK_PLAN } from '../data/ecosystem';
+import type { Lang } from '../data/products';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<section class="rule-section" style="padding-top:clamp(40px,5vw,76px);">
+  <div class="container">
+    <div class="eyebrow" style="margin-bottom:14px;">
+      {lang === 'zh' ? '全流程开源生态、AI Skills 与美学精进手册' : 'Open-Source ID Stack, Agent Skills & Aesthetic Playbook'}
+    </div>
+    <h1 style="margin:0 0 18px;font-size:clamp(30px,4.2vw,50px);font-weight:400;letter-spacing:-0.02em;line-height:1.18;">
+      {lang === 'zh'
+        ? '工业设计全链路方法论：案例、GitHub 开源库、Skill 与 12 周审美课表'
+        : 'End-to-End Industrial Design Playbook: Cases, GitHub Repos, Skills & 12-Week Curriculum'}
+    </h1>
+    <p style="margin:0;max-width:68ch;color:var(--ink-2);font-size:16px;">
+      {lang === 'zh'
+        ? '按「行为洞察与草图 → 参数化与硬表面建模 → CMF 与光追渲染 → 交互 3D 网站」四步展开全部展开版资源清单，并附每日 30 分钟拆解练习与 12 周自学路径。'
+        : 'All four stages expanded side-by-side — curating iconic references, open-source CAD/CGI/WebGL tools, AI agent skills, daily 30-minute drills, and a structured 12-week syllabus.'}
+    </p>
+  </div>
+</section>
+
+<section class="rule-section">
+  <div class="container">
+    <EcosystemExplorer lang={lang} showAllByDefault={true} />
+  </div>
+</section>
+
+<!-- Daily 30-Minute Practice -->
+<section class="rule-section" style="background:var(--bg-elev);">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">{lang === 'zh' ? '日常刻意练习' : 'DAILY RITUAL'}</span>
+      </div>
+      <div>
+        <h2 class="section-title">
+          {lang === 'zh' ? '每日 30 分钟「眼力 × 手感」工业设计拆解法' : 'Daily 30-Minute Industrial Design Decomposition Ritual'}
+        </h2>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;" class="ritual-grid">
+      <div class="eco-box">
+        <span class="mono" style="color:var(--accent);">MIN 00 – 08</span>
+        <h4 style="margin:8px 0;">{lang === 'zh' ? '01 · 挑一件克制好物' : '01 · Pick One Quiet Icon'}</h4>
+        <p style="margin:0;font-size:13.5px;color:var(--ink-2);">
+          {lang === 'zh'
+            ? '从 G-Mark 百佳、MoMA 或 Vitra 藏品库挑 1 件家电/电子产品，不看概念噱头，只看量产细节。'
+            : 'Select one appliance from G-Mark Best 100, MoMA, or Vitra Design Museum.'}
+        </p>
+      </div>
+      <div class="eco-box">
+        <span class="mono" style="color:var(--accent);">MIN 08 – 15</span>
+        <h4 style="margin:8px 0;">{lang === 'zh' ? '02 · 三行逆向推导' : '02 · Write 3-Line Reverse Brief'}</h4>
+        <p style="margin:0;font-size:13.5px;color:var(--ink-2);">
+          {lang === 'zh'
+            ? '仅用三句话写下：① 它观察到了什么动作？② 分模线藏在哪？③ R 圆角分哪三级？'
+            : 'Write 3 lines: (1) What gesture does it honor? (2) Where is the parting seam? (3) What is the R-fillet hierarchy?'}
+        </p>
+      </div>
+      <div class="eco-box">
+        <span class="mono" style="color:var(--accent);">MIN 15 – 25</span>
+        <h4 style="margin:8px 0;">{lang === 'zh' ? '03 · 速写三视角与截面' : '03 · Sketch 3 Views + Section'}</h4>
+        <p style="margin:0;font-size:13.5px;color:var(--ink-2);">
+          {lang === 'zh'
+            ? '徒手画正视、侧视比例框与一条关键过中心截面线（Contour），体会高宽比差 5% 的气质变化。'
+            : 'Draw orthographic proportion boxes plus one centerline cross-section contour.'}
+        </p>
+      </div>
+      <div class="eco-box">
+        <span class="mono" style="color:var(--accent);">MIN 25 – 30</span>
+        <h4 style="margin:8px 0;">{lang === 'zh' ? '04 · 归档个人 CMF 卡片' : '04 · Archive CMF Index'}</h4>
+        <p style="margin:0;font-size:13.5px;color:var(--ink-2);">
+          {lang === 'zh'
+            ? '按「原型 / 阴影槽 / 材质配对」打标签存入本地灵感库，积累自己的无意识设计词典。'
+            : 'Tag by Archetype, Shadow-Gap, and Material Pairing to build your personal visual vocabulary.'}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12-Week Curriculum -->
+<section class="rule-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">{lang === 'zh' ? '12 周进阶计划' : '12-WEEK SYLLABUS'}</span>
+      </div>
+      <div>
+        <h2 class="section-title">
+          {lang === 'zh' ? '12 周工业设计美学素养与参数化作品集训练课表' : '12-Week Aesthetic Literacy & Parametric Portfolio Syllabus'}
+        </h2>
+      </div>
+    </div>
+
+    <table class="spec-table">
+      <thead>
+        <tr>
+          <th style="width:14%;">{lang === 'zh' ? '周期' : 'WEEKS'}</th>
+          <th style="width:24%;">{lang === 'zh' ? '核心课题' : 'MODULE'}</th>
+          <th style="width:28%;">{lang === 'zh' ? '必读书目 / 档案库' : 'CORE READING / ARCHIVE'}</th>
+          <th style="width:34%;">{lang === 'zh' ? '交付产出练习' : 'DELIVERABLE DRILL'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {TWELVE_WEEK_PLAN.map((w) => (
+          <tr>
+            <td class="mono" style="color:var(--accent);">{w.weeks}</td>
+            <td style="font-weight:500;">{w.phase[lang]}</td>
+            <td style="color:var(--ink-2);">{w.reading[lang]}</td>
+            <td style="color:var(--ink-2);">{w.practice[lang]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  @media (max-width: 960px) {
+    .ritual-grid {
+      grid-template-columns: 1fr 1fr !important;
+    }
+  }
+  @media (max-width: 600px) {
+    .ritual-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>

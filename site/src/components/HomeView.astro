@@ -1,0 +1,274 @@
+---
+import { PRODUCTS, type Lang } from '../data/products';
+import EcosystemExplorer from './EcosystemExplorer.astro';
+import ProductViewer3D from './ProductViewer3D.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const workPrefix = lang === 'zh' ? `${base}/work` : `${base}/en/work`;
+const guideHref = lang === 'zh' ? `${base}/guide` : `${base}/en/guide`;
+const resumeHref = lang === 'zh' ? `${base}/resume` : `${base}/en/resume`;
+---
+
+<!-- Hero Section -->
+<section class="rule-section" style="padding-top:clamp(44px,6vw,88px);">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:clamp(28px,4vw,56px);align-items:end;" class="hero-split">
+      <div>
+        <div class="eyebrow" style="margin-bottom:18px;">
+          {lang === 'zh'
+            ? '工业产品设计作品集 · 家居电器 & 消费电子'
+            : 'Industrial Product Design Portfolio · Appliances & Electronics'}
+        </div>
+        <h1 style="margin:0 0 20px;font-size:clamp(36px,5vw,64px);font-weight:300;line-height:1.12;letter-spacing:-0.025em;">
+          {lang === 'zh' ? (
+            <>
+              日常の輪郭<br />
+              <span style="font-weight:400;">让设计溶解在无意识的动作里。</span>
+            </>
+          ) : (
+            <>
+              Outlines of Everyday<br />
+              <span style="font-weight:400;">Objects that dissolve into instinctive gesture.</span>
+            </>
+          )}
+        </h1>
+        <p style="margin:0 0 28px;max-width:58ch;color:var(--ink-2);font-size:16.5px;">
+          {lang === 'zh'
+            ? '受深泽直人「Without Thought（无意识设计）」与 Jasper Morrison「Super Normal」启发，从真实生活行为切片出发，独立完成 4 款原创工业产品的概念手绘、参数化曲面建模、内部工程爆炸堆叠、Principled BSDF v2 光追渲染与实时 3D 交互展台。'
+            : 'Four original consumer electronics and home appliance concepts grounded in Naoto Fukasawa’s "Without Thought" philosophy — spanning behavioral observation, sketching, Blender 4.5 parametric surfacing, internal DFM assemblies, calibrated Cycles ray-tracing, and interactive WebGL.'}
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;" class="no-print">
+          <a href="#works" class="btn">
+            {lang === 'zh' ? '浏览 4 个完整案例 ↓' : 'Explore 4 Case Studies ↓'}
+          </a>
+          <a href="#live-3d" class="btn btn-ghost">
+            {lang === 'zh' ? '交互式 3D 爆炸拆解预览' : 'Interactive 3D Exploded Preview'}
+          </a>
+          <a href={resumeHref} class="btn btn-ghost">
+            {lang === 'zh' ? '设计师履历 / 导出 PDF' : 'Designer CV / Print PDF'}
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-card">
+          <span class="mono">01 · COLLECTION</span>
+          <strong>04</strong>
+          <span>{lang === 'zh' ? '原创产品（2 家电 + 2 消费电子）' : 'Original Products (2 Home + 2 Tech)'}</span>
+        </div>
+        <div class="metric-card">
+          <span class="mono">02 · RAY-TRACED CGI</span>
+          <strong>44+</strong>
+          <span>{lang === 'zh' ? 'Cycles OptiX 棚拍/爆炸/场景/三视图' : 'Cycles Studio, Exploded & CAD Plates'}</span>
+        </div>
+        <div class="metric-card">
+          <span class="mono">03 · INTERACTIVE GLB</span>
+          <strong>3D</strong>
+          <span>{lang === 'zh' ? '全系支持浏览器实时拆解内部元器件' : 'Real-Time Browser Exploded BOM'}</span>
+        </div>
+        <div class="metric-card">
+          <span class="mono">04 · OPEN PIPELINE</span>
+          <strong>100%</strong>
+          <span>{lang === 'zh' ? '可复现 bpy 参数化代码与开源工具链' : 'Reproducible bpy Code & Open Stack'}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Selected Works 01-04 -->
+<section id="works" class="rule-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">{lang === 'zh' ? '作品精选 01 — 04' : 'Selected Works 01 — 04'}</span>
+      </div>
+      <div>
+        <h2 class="section-title">
+          {lang === 'zh'
+            ? '四件器物，四个不假思索的日常动作：拨转、直注、归挂、扣放。'
+            : 'Four objects anchored in four unthinking gestures: roll, pour, hang, and flip.'}
+        </h2>
+        <p class="section-desc">
+          {lang === 'zh'
+            ? '点击任一项目进入完整求职案例页（含痛点调研、手绘标注解构、A/B/C/D 白模比例推演、可交互 3D 爆炸台、BOM 工程表、三视图与 CMF 规范）。悬停卡片可预览夜光/空间状态。'
+            : 'Open any project for the full industrial design process: behavioral insight, annotated sketches, 4-stage clay proportion studies, interactive 3D exploded viewer, BOM & DFM notes, orthographic drawings, and CMF specs.'}
+        </p>
+      </div>
+    </div>
+
+    <div class="works-grid">
+      {PRODUCTS.map((p) => (
+        <a href={`${workPrefix}/${p.slug}`} class="work-card">
+          <div class="work-media">
+            <img src={`${base}/renders/${p.slug}/hero.jpg`} alt={p.title[lang]} loading="eager" />
+            <img src={`${base}/renders/${p.slug}/context.jpg`} alt={`${p.title[lang]} context`} class="hover-img" loading="lazy" />
+            <span class="work-badge">{p.index} · {p.kanji} {p.romaji}</span>
+          </div>
+          <div class="work-body">
+            <div class="work-head">
+              <h3 class="work-title">{p.title[lang]}</h3>
+              <span class="mono">{p.category[lang]}</span>
+            </div>
+            <p class="work-tagline">{p.tagline[lang]}</p>
+            <div class="work-meta-row">
+              <span>{p.size} · {p.mass}</span>
+              <span style="color:var(--accent);font-weight:500;">
+                {lang === 'zh' ? '阅读完整设计流程 + 3D 拆解 →' : 'Full Case Study + 3D Explode →'}
+              </span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- Design Philosophy -->
+<section class="rule-section" style="background:var(--bg-elev);">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">{lang === 'zh' ? '设计方法论' : 'Design Language'}</span>
+      </div>
+      <div>
+        <h2 class="section-title">
+          {lang === 'zh' ? '克制的形式秩序（Without Thought × Super Normal）' : 'Restrained Form & Tactile Honesty'}
+        </h2>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;" class="three-col">
+      <div class="eco-box">
+        <span class="mono" style="color:var(--accent);">PRINCIPLE 01</span>
+        <h3 style="margin:8px 0 10px;font-size:18px;font-weight:500;">
+          {lang === 'zh' ? '姿态即界面，告别说明书' : 'Posture as Interface'}
+        </h3>
+        <p style="margin:0;color:var(--ink-2);font-size:14.2px;">
+          {lang === 'zh'
+            ? '删去冗余屏幕与多级菜单：球体倾角映射灯光盈亏、顶盖旋转调节雾量、挂上木桩即唤醒音响、翻扣手机即开始专注计时。'
+            : 'Delete screens and nested menus: globe tilt controls brightness, lid twist tunes mist, hanging wakes audio, and flipping a phone face-down starts focus.'}
+        </p>
+      </div>
+      <div class="eco-box">
+        <span class="mono" style="color:var(--accent);">PRINCIPLE 02</span>
+        <h3 style="margin:8px 0 10px;font-size:18px;font-weight:500;">
+          {lang === 'zh' ? '分模线隐入呼吸阴影槽' : 'Parting Lines as Shadow Gaps'}
+        </h3>
+        <p style="margin:0;color:var(--ink-2);font-size:14.2px;">
+          {lang === 'zh'
+            ? '全系产品统一采用 0.8–2.7 mm 阶梯式阴影槽（Shadow Gap）消化异种材料热胀冷缩与烧结公差，让底脚呈安静悬浮姿态。'
+            : 'Every assembly converts unavoidable mould seams and ceramic tolerances into deliberate 0.8–2.7 mm architectural shadow grooves.'}
+        </p>
+      </div>
+      <div class="eco-box">
+        <span class="mono" style="color:var(--accent);">PRINCIPLE 03</span>
+        <h3 style="margin:8px 0 10px;font-size:18px;font-weight:500;">
+          {lang === 'zh' ? '2 主材 + 1 触觉引导点' : '2 Natural Materials + 1 Witness'}
+        </h3>
+        <p style="margin:0;color:var(--ink-2);font-size:14.2px;">
+          {lang === 'zh'
+            ? '严守原木、素烧陶、天然软木、未漂白混纺纱与酸蚀乳白玻璃的温润底色，仅在手指触碰处留一枚微凹喷砂阳极铝引导点。'
+            : 'Pairs warm organic substrates (ash, stoneware, cork, unbleached yarn, opal glass) with a single bead-blasted aluminium tactile index.'}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live 3D Teaser on Homepage -->
+<section id="live-3d" class="rule-section no-print">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">{lang === 'zh' ? '实时三维体验' : 'Live WebGL Inspection'}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h2 class="section-title">
+            {lang === 'zh' ? '在线交互检视：01 月 TSUKI 内部工程堆叠' : 'Interactive 3D Studio: 01 TSUKI Assembly'}
+          </h2>
+          <p class="section-desc">
+            {lang === 'zh'
+              ? '点击下方「一键爆炸拆解」或拖动滑杆，实时透视内部三轴倾角主板、紫铜 Qi 无线发射线圈、偏心电池配重核与乳白玻璃漫射球。全部 4 款产品案例页均配备专属交互 3D 展台。'
+              : 'Click "Explode Assembly" or drag the slider below to inspect the internal tilt PCBA, Litz copper Qi coil, gravity battery core, and acid-etched opal sphere in real time.'}
+          </p>
+        </div>
+        <a href={`${workPrefix}/tsuki`} class="btn btn-ghost">
+          {lang === 'zh' ? '进入 TSUKI 完整案例 →' : 'Open TSUKI Case Study →'}
+        </a>
+      </div>
+    </div>
+
+    <ProductViewer3D slug="tsuki" lang={lang} posterUrl={`${base}/renders/tsuki/hero.jpg`} />
+  </div>
+</section>
+
+<!-- End-to-End Open-Source, Case Studies, Skills & Aesthetics Matrix -->
+<section class="rule-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">{lang === 'zh' ? '全链路知识库' : 'Full-Stack ID Knowledge Base'}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h2 class="section-title">
+            {lang === 'zh'
+              ? '从洞察、建模、渲染到网站：每一步的案例、GitHub 开源项目、Skill 与美学训练'
+              : 'Every Stage’s Master Cases, GitHub Open-Source Tools, Skills & Aesthetic Training'}
+          </h2>
+          <p class="section-desc">
+            {lang === 'zh'
+              ? '切换下方四个阶段标签，快速查阅本作品集在每个环节参考的经典设计、使用的开源仓库、AI Agent Skills 以及提升审美眼力的实操练习。'
+              : 'Switch across the four pipeline stages below to explore the master cases, open-source repositories, AI agent skills, and aesthetic drills powering this portfolio.'}
+          </p>
+        </div>
+        <a href={guideHref} class="btn btn-ghost">
+          {lang === 'zh' ? '查看完整指南与 12 周美学课表 →' : 'Full Guide & 12-Week Curriculum →'}
+        </a>
+      </div>
+    </div>
+
+    <EcosystemExplorer lang={lang} />
+  </div>
+</section>
+
+<style>
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .metric-card strong {
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .metric-card span:last-child {
+    font-size: 12.8px;
+    color: var(--ink-2);
+  }
+  @media (max-width: 960px) {
+    .hero-split,
+    .three-col {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>

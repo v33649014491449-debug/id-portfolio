@@ -1,0 +1,98 @@
+---
+import '../styles/global.css';
+import type { Lang } from '../data/products';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang: Lang;
+  currentPath: string; // path without '/en' prefix, e.g. '/', '/work/tsuki', '/guide', '/resume'
+}
+
+const {
+  title,
+  description = 'Outlines of Everyday — Industrial Product Design Portfolio inspired by Without Thought & Super Normal.',
+  lang,
+  currentPath,
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const zhHref = `${base}${currentPath === '/' ? '/' : currentPath}`;
+const enHref = `${base}/en${currentPath === '/' ? '' : currentPath}`;
+const homeHref = lang === 'zh' ? `${base}/` : `${base}/en`;
+const worksHref = lang === 'zh' ? `${base}/#works` : `${base}/en#works`;
+const guideHref = lang === 'zh' ? `${base}/guide` : `${base}/en/guide`;
+const resumeHref = lang === 'zh' ? `${base}/resume` : `${base}/en/resume`;
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23F6F4EE' stroke='%23191817' stroke-width='3'/><circle cx='32' cy='20' r='5' fill='%23B46236'/></svg>" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a href={homeHref} class="brand">
+          <span>日常の輪郭</span>
+          <span class="brand-sub">OUTLINES OF EVERYDAY · ID PORTFOLIO</span>
+        </a>
+        <nav class="nav-links">
+          <a href={worksHref} class={currentPath.startsWith('/work') ? 'active' : ''}>
+            {lang === 'zh' ? '作品 01–04' : 'Works 01–04'}
+          </a>
+          <a href={guideHref} class={currentPath === '/guide' ? 'active' : ''}>
+            {lang === 'zh' ? '开源工具与美学方法' : 'Open-Source & Aesthetics'}
+          </a>
+          <a href={resumeHref} class={currentPath === '/resume' ? 'active' : ''}>
+            {lang === 'zh' ? '履历与导出 PDF' : 'CV & Print PDF'}
+          </a>
+          <a
+            href={lang === 'zh' ? enHref : zhHref}
+            class="lang-pill"
+            title={lang === 'zh' ? 'Switch to English' : '切换为中文'}
+          >
+            <span>{lang === 'zh' ? 'EN' : '中文'}</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px;align-items:flex-end;">
+        <div>
+          <div class="eyebrow" style="margin-bottom:8px;">
+            {lang === 'zh' ? '工业产品设计求职作品集 · 2026' : 'Industrial Product Design Portfolio · 2026'}
+          </div>
+          <div style="font-size:18px;color:var(--ink);font-weight:500;margin-bottom:6px;">
+            日常の輪郭 — Outlines of Everyday
+          </div>
+          <div style="max-width:58ch;">
+            {lang === 'zh'
+              ? '全套参数化建模（Blender 4.5 Python）、Principled BSDF v2 光追渲染（Cycles OptiX / AgX）与实时爆炸拆解 WebGL 交互展台（Astro + Three.js）。'
+              : 'Parametric 3D surfacing (Blender 4.5 Python), calibrated ray-traced studio CGI (Cycles OptiX / AgX), and interactive exploded WebGL showcase (Astro + Three.js).'}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;" class="no-print">
+            <a href={guideHref} class="btn btn-ghost">
+              {lang === 'zh' ? '全流程开源项目与 12 周美学课表' : 'Open-Source Stack & 12-Week Syllabus'}
+            </a>
+            <a href={resumeHref} class="btn">
+              {lang === 'zh' ? '查看履历 / 打印 PDF' : 'View CV / Print PDF'}
+            </a>
+          </div>
+          <span class="mono">© 2026 WITHOUT THOUGHT STUDIO · CC BY-NC 4.0</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

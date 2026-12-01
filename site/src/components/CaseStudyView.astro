@@ -1,0 +1,616 @@
+---
+import { PRODUCTS, type Lang, type ProductData } from '../data/products';
+import ProductViewer3D from './ProductViewer3D.astro';
+
+interface Props {
+  product: ProductData;
+  lang: Lang;
+}
+
+const { product: p, lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const r = (file: string) => `${base}/renders/${p.slug}/${file}`;
+const workPrefix = lang === 'zh' ? `${base}/work` : `${base}/en/work`;
+
+const curIdx = PRODUCTS.findIndex((x) => x.slug === p.slug);
+const prevP = PRODUCTS[(curIdx - 1 + PRODUCTS.length) % PRODUCTS.length];
+const nextP = PRODUCTS[(curIdx + 1) % PRODUCTS.length];
+---
+
+<!-- 00 · Case Study Header & Hero -->
+<section class="rule-section" style="padding-top:clamp(36px,5vw,68px);">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+      <span class="eyebrow">
+        CASE STUDY {p.index} · {p.category[lang]}
+      </span>
+      <a href={lang === 'zh' ? `${base}/#works` : `${base}/en#works`} class="mono" style="border-bottom:1px solid var(--line-strong);">
+        ← {lang === 'zh' ? '返回全部作品' : 'All Works'}
+      </a>
+    </div>
+
+    <h1 style="margin:0 0 16px;font-size:clamp(30px,4.2vw,52px);font-weight:400;letter-spacing:-0.02em;line-height:1.18;">
+      {p.title[lang]}
+    </h1>
+    <p style="margin:0 0 32px;max-width:66ch;font-size:17px;color:var(--ink-2);">
+      {p.tagline[lang]}
+    </p>
+
+    <div class="meta-strip">
+      <div>
+        <span class="mono">{lang === 'zh' ? '设计角色' : 'ROLE'}</span>
+        <p>{p.role[lang]}</p>
+      </div>
+      <div>
+        <span class="mono">{lang === 'zh' ? '设计周期' : 'TIMELINE'}</span>
+        <p>{p.duration[lang]}</p>
+      </div>
+      <div>
+        <span class="mono">{lang === 'zh' ? '尺寸与质量' : 'DIMENSIONS & MASS'}</span>
+        <p>{p.size} · {p.mass}</p>
+      </div>
+      <div>
+        <span class="mono">{lang === 'zh' ? '工具栈' : 'PIPELINE'}</span>
+        <p>Blender 4.5 bpy · Cycles OptiX · AgX · glTF</p>
+      </div>
+    </div>
+
+    <figure class="hero-plate">
+      <img src={r('hero.jpg')} alt={p.title[lang]} />
+      <figcaption class="mono">
+        FIG {p.index}.01 — {lang === 'zh' ? '95mm 长焦影棚标准主视图（4.5:1 光比 / AgX 色貌映射）' : '95mm Studio Hero Photograph (4.5:1 Key-to-Fill / AgX Color)'}
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 01 · Observation, Gesture & Design Brief -->
+<section class="rule-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">01 · {lang === 'zh' ? '洞察与简报' : 'INSIGHT & BRIEF'}</span>
+      </div>
+      <div>
+        <h2 class="section-title">
+          {lang === 'zh' ? '从下意识的身体动作出发，定义产品边界' : 'From Unconscious Bodily Gesture to Design Brief'}
+        </h2>
+        <p class="section-desc">{p.summary[lang]}</p>
+      </div>
+    </div>
+
+    <div class="insight-triad">
+      <div class="eco-box">
+        <span class="mono" style="color:var(--ink-3);">STEP A · {lang === 'zh' ? '日常痛点观察' : 'OBSERVATION'}</span>
+        <p style="margin:10px 0 0;font-size:15px;">{p.observation[lang]}</p>
+      </div>
+      <div class="eco-box">
+        <span class="mono" style="color:var(--accent);">STEP B · {lang === 'zh' ? '下意识本能动作' : 'UNCONSCIOUS GESTURE'}</span>
+        <p style="margin:10px 0 0;font-size:15px;font-weight:500;">{p.gesture[lang]}</p>
+      </div>
+      <div class="eco-box">
+        <span class="mono" style="color:var(--ink-3);">STEP C · {lang === 'zh' ? '设计转化命题' : 'DESIGN INSIGHT'}</span>
+        <p style="margin:10px 0 0;font-size:15px;">{p.insight[lang]}</p>
+      </div>
+    </div>
+
+    <div class="eco-box" style="margin-top:20px;background:var(--bg-elev);">
+      <div class="mono" style="margin-bottom:10px;">
+        {lang === 'zh' ? '设计约束与工程目标（DESIGN BRIEF CONSTRAINTS）' : 'DESIGN BRIEF & ENGINEERING CONSTRAINTS'}
+      </div>
+      <ul style="margin:0;padding-left:20px;display:grid;gap:8px;color:var(--ink-2);">
+        {p.briefConstraints.map((c) => (
+          <li>{c[lang]}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 02 · Annotated Concept Sketch -->
+<section class="rule-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">02 · {lang === 'zh' ? '概念草图解构' : 'CONCEPT SKETCHING'}</span>
+      </div>
+      <div>
+        <h2 class="section-title">
+          {lang === 'zh' ? '线条推演与人机交互触点标注' : 'Silhouette Linework & Tactile Touchpoint Callouts'}
+        </h2>
+        <p class="section-desc">
+          {lang === 'zh'
+            ? '在进入细节建模前，以极简轮廓线检验“一眼可读”的器物原型感，明确唯一的人手交互焦点与分模阴影槽位置。'
+            : 'Before surfacing, stripped-back contour linework verifies immediate archetype legibility, tactile touchpoints, and parting shadow gaps.'}
+        </p>
+      </div>
+    </div>
+
+    <div class="sketch-layout">
+      <div class="sketch-canvas">
+        <img src={r('sketch.png')} alt={`${p.romaji} Concept Sketch`} loading="lazy" />
+        {p.sketchCallouts.map((c, idx) => (
+          <div class="sketch-pin" style={`left:${c.x}%;top:${c.y}%;`}>
+            <span>{idx + 1}</span>
+          </div>
+        ))}
+      </div>
+
+      <div class="sketch-notes">
+        {p.sketchCallouts.map((c, idx) => (
+          <div class="eco-box">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <span class="pin-badge">{idx + 1}</span>
+              <strong style="font-size:15px;font-weight:500;">{c.title[lang]}</strong>
+            </div>
+            <p style="margin:0;font-size:13.8px;color:var(--ink-2);">{c.note[lang]}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · Form & Proportion Clay Studies (A / B / C / D) -->
+<section class="rule-section" style="background:var(--bg-elev);">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">03 · {lang === 'zh' ? '形态比例推演' : 'PROPORTION STUDIES'}</span>
+      </div>
+      <div>
+        <h2 class="section-title">
+          {lang === 'zh' ? '四组参数化素白模迭代：为什么淘汰 A/B/C，选择 D' : 'Four Parametric Clay Iterations: Why A/B/C Were Eliminated'}
+        </h2>
+        <p class="section-desc">
+          {lang === 'zh'
+            ? '借助 Python 参数化建模脚本调整高宽比、曲率指数（n 值）与凹盘深度，在统一素白模（Clay Override）光影下评估体量安定感与内部堆叠可行性。'
+            : 'Using parametric Python variables to sweep aspect ratios, superellipse exponents, and basin depths under identical clay lighting.'}
+        </p>
+      </div>
+    </div>
+
+    <div class="forms-grid">
+      {p.formStudies.map((f) => (
+        <div class={`form-card ${f.verdict === 'selected' ? 'selected' : ''}`}>
+          <div class="form-img-wrap">
+            <img src={`${base}${f.img}`} alt={f.title[lang]} loading="lazy" />
+            <span class={`verdict-pill ${f.verdict}`}>
+              {f.code} · {f.verdict === 'selected'
+                ? (lang === 'zh' ? '定稿方案' : 'SELECTED')
+                : (lang === 'zh' ? '淘汰方向' : 'ELIMINATED')}
+            </span>
+          </div>
+          <div style="padding:18px 20px;">
+            <h4 style="margin:0 0 6px;font-size:15.5px;font-weight:500;">{f.title[lang]}</h4>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-2);">{f.note[lang]}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- 04 · Interactive 3D WebGL & Real-Time Exploded Assembly -->
+<section class="rule-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">04 · {lang === 'zh' ? '交互 3D 展台' : 'INTERACTIVE 3D'}</span>
+      </div>
+      <div>
+        <h2 class="section-title">
+          {lang === 'zh' ? '360° 自由检视与实时内部结构拆解' : '360° WebGL Inspection & Live Exploded Assembly'}
+        </h2>
+        <p class="section-desc">
+          {lang === 'zh'
+            ? '拖动滑杆或点击「一键爆炸拆解」查看真实内部元器件堆叠；切换真实 PBR、素白模与拓扑线框模式，或将鼠标悬停于底部零件标签高亮定位。'
+            : 'Drag the explode slider to reveal internal engineering components; toggle PBR, Clay, and Wireframe modes, or hover part chips below to highlight individual sub-assemblies.'}
+        </p>
+      </div>
+    </div>
+
+    <ProductViewer3D slug={p.slug} lang={lang} posterUrl={r('hero.jpg')} />
+  </div>
+</section>
+
+<!-- 05 · Engineering Exploded View, BOM & Orthographic CAD -->
+<section class="rule-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">05 · {lang === 'zh' ? '工程结构与三视图' : 'ARCHITECTURE & DFM'}</span>
+      </div>
+      <div>
+        <h2 class="section-title">
+          {lang === 'zh' ? '内部堆叠爆炸图、BOM 物料清单与正交工程图' : 'Exploded Architecture, Bill of Materials & Orthographic CAD'}
+        </h2>
+        <p class="section-desc">{p.dfmNotes[lang]}</p>
+      </div>
+    </div>
+
+    <div class="bom-layout">
+      <figure class="exploded-plate">
+        <img src={r('exploded.jpg')} alt={`${p.romaji} Exploded View`} loading="lazy" />
+        <figcaption class="mono" style="padding:12px 18px;border-top:1px solid var(--line);">
+          FIG {p.index}.05 — {lang === 'zh' ? '轴向工程爆炸渲染图' : 'Axial Engineering Exploded Assembly'}
+        </figcaption>
+      </figure>
+
+      <div>
+        <div class="mono" style="margin-bottom:12px;">
+          {lang === 'zh' ? '物料与制造工艺表（BILL OF MATERIALS & PROCESS）' : 'BILL OF MATERIALS & MANUFACTURING PROCESS'}
+        </div>
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th style="width:10%;">#</th>
+              <th style="width:30%;">{lang === 'zh' ? '组件名称' : 'COMPONENT'}</th>
+              <th style="width:28%;">{lang === 'zh' ? '工程选材' : 'MATERIAL'}</th>
+              <th style="width:32%;">{lang === 'zh' ? '成型与表面工艺' : 'PROCESS / FINISH'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {p.bom.map((b) => (
+              <tr>
+                <td class="mono" style="color:var(--accent);">{b.no}</td>
+                <td style="font-weight:500;">{b.part[lang]}</td>
+                <td style="color:var(--ink-2);">{b.material[lang]}</td>
+                <td style="color:var(--ink-2);font-size:13.2px;">{b.process[lang]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3-View Orthographic Technical Drawings -->
+    <div style="margin-top:40px;">
+      <div class="mono" style="margin-bottom:14px;">
+        {lang === 'zh'
+          ? `正交三视图与隐线制图（ORTHOGRAPHIC PROJECTIONS · ${p.size}）`
+          : `ORTHOGRAPHIC HIDDEN-LINE PROJECTIONS · ${p.size}`}
+      </div>
+      <div class="ortho-grid">
+        <figure class="ortho-card">
+          <img src={r('ortho_front.png')} alt="Front View" loading="lazy" />
+          <figcaption class="mono">{lang === 'zh' ? '正视图 FRONT' : 'FRONT ELEVATION'}</figcaption>
+        </figure>
+        <figure class="ortho-card">
+          <img src={r('ortho_side.png')} alt="Side View" loading="lazy" />
+          <figcaption class="mono">{lang === 'zh' ? '侧视图 RIGHT SIDE' : 'SIDE ELEVATION'}</figcaption>
+        </figure>
+        <figure class="ortho-card">
+          <img src={r('ortho_top.png')} alt="Top View" loading="lazy" />
+          <figcaption class="mono">{lang === 'zh' ? '俯视图 TOP PLAN' : 'TOP PLAN'}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · CMF Specification, Tactile Pucks, Macro Detail & Colorways -->
+<section class="rule-section" style="background:var(--bg-elev);">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">06 · {lang === 'zh' ? 'CMF 与微距细节' : 'CMF & MACRO DETAIL'}</span>
+      </div>
+      <div>
+        <h2 class="section-title">
+          {lang === 'zh' ? '色彩、材质、触感样板与三款量产配色' : 'Color, Material, Finish Pucks & Colorway Lineup'}
+        </h2>
+      </div>
+    </div>
+
+    <div class="cmf-swatches">
+      {p.cmfSwatches.map((s) => (
+        <div class="swatch-card">
+          <div class="swatch-chip" style={`background:${s.hex};`}></div>
+          <span class="mono">{s.code} · {s.hex}</span>
+          <strong>{s.name[lang]}</strong>
+          <span style="font-size:13px;color:var(--ink-2);">{s.finish[lang]}</span>
+        </div>
+      ))}
+    </div>
+
+    <figure class="hero-plate" style="margin-top:24px;">
+      <img src={r('cmf.jpg')} alt={`${p.romaji} CMF Pucks`} loading="lazy" />
+      <figcaption class="mono">
+        FIG {p.index}.06 — {lang === 'zh' ? '82×82mm 物理材质工艺样块光追渲染' : '82×82mm Physical CMF Sample Pucks'}
+      </figcaption>
+    </figure>
+
+    <div class="detail-colorway-split" style="margin-top:28px;">
+      <figure class="hero-plate" style="margin:0;">
+        <img src={r('detail.jpg')} alt={`${p.romaji} Macro Detail`} loading="lazy" />
+        <figcaption class="mono">
+          {lang === 'zh' ? '125mm f/3.2 浅景深微距特写：表面咬花与倒角高光' : '125mm f/3.2 Macro Close-Up: Micro-Texture & Bevel'}
+        </figcaption>
+      </figure>
+
+      <figure class="hero-plate" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;">
+        <img src={r('colorways.jpg')} alt={`${p.romaji} Colorways`} loading="lazy" style="flex:1;object-fit:cover;" />
+        <figcaption class="mono">
+          {lang === 'zh' ? '三款配色阵容：' : '3 Colorways: '}
+          {p.colorways.map((c) => c[lang]).join('  /  ')}
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · Active Glow State, Interior Context & Final Tech Specs -->
+<section class="rule-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">07 · {lang === 'zh' ? '夜光状态与空间场景' : 'ACTIVE STATE & CONTEXT'}</span>
+      </div>
+      <div>
+        <h2 class="section-title">
+          {lang === 'zh' ? '点亮瞬间与融入居室空气的安静存在' : 'Warm Luminous Feedback & Quiet Domestic Presence'}
+        </h2>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;" class="two-col">
+      <figure class="hero-plate" style="margin:0;">
+        <img src={r('glow.jpg')} alt={`${p.romaji} Active Glow`} loading="lazy" />
+        <figcaption class="mono">
+          {lang === 'zh' ? '工作/夜间微光状态（暖珀色自然滚降）' : 'Active Luminous Feedback State'}
+        </figcaption>
+      </figure>
+      <figure class="hero-plate" style="margin:0;">
+        <img src={r('context.jpg')} alt={`${p.romaji} Interior Scene`} loading="lazy" />
+        <figcaption class="mono">
+          {lang === 'zh' ? '真实居室自然光影落位场景' : 'Architectural Domestic Context'}
+        </figcaption>
+      </figure>
+    </div>
+
+    <div style="margin-top:44px;max-width:860px;">
+      <div class="mono" style="margin-bottom:12px;">
+        {lang === 'zh' ? '产品规格总表（TECHNICAL SPECIFICATIONS）' : 'TECHNICAL SPECIFICATIONS'}
+      </div>
+      <table class="spec-table">
+        <tbody>
+          {p.specs.map((s) => (
+            <tr>
+              <th>{s.label[lang]}</th>
+              <td>{s.value[lang]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Prev / Next Case Study Nav -->
+    <div class="next-prev-bar no-print">
+      <a href={`${workPrefix}/${prevP.slug}`} class="np-card">
+        <span class="mono">← {lang === 'zh' ? '上一项目 PREVIOUS' : 'PREVIOUS PROJECT'}</span>
+        <strong>{prevP.index} · {prevP.title[lang]}</strong>
+      </a>
+      <a href={`${workPrefix}/${nextP.slug}`} class="np-card" style="text-align:right;">
+        <span class="mono">{lang === 'zh' ? '下一项目 NEXT' : 'NEXT PROJECT'} →</span>
+        <strong>{nextP.index} · {nextP.title[lang]}</strong>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .meta-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+  }
+  .meta-strip p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .hero-plate {
+    margin: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .hero-plate img {
+    width: 100%;
+    height: auto;
+  }
+  .hero-plate figcaption {
+    padding: 12px 18px;
+    border-top: 1px solid var(--line);
+    background: var(--bg-card);
+  }
+  .insight-triad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .sketch-layout {
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .sketch-canvas {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #f6f2e9;
+  }
+  .sketch-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 5px rgba(180, 98, 54, 0.22);
+  }
+  .pin-badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sketch-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .forms-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+  .form-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .form-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .form-img-wrap {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: #dedad2;
+  }
+  .form-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .verdict-pill {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    background: rgba(246, 244, 238, 0.9);
+    color: var(--ink-2);
+  }
+  .verdict-pill.selected {
+    background: var(--accent);
+    color: #fff;
+  }
+  .bom-layout {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .exploded-plate {
+    margin: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .ortho-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .ortho-card {
+    margin: 0;
+    background: #fdfcf9;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .ortho-card figcaption {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+  .cmf-swatches {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .swatch-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .swatch-chip {
+    height: 64px;
+    border-radius: 6px;
+    border: 1px solid rgba(25, 24, 23, 0.12);
+    margin-bottom: 4px;
+  }
+  .detail-colorway-split {
+    display: grid;
+    grid-template-columns: 0.82fr 1.18fr;
+    gap: 24px;
+  }
+  .next-prev-bar {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .np-card {
+    padding: 20px 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.2s ease;
+  }
+  .np-card:hover {
+    border-color: var(--ink);
+  }
+  @media (max-width: 980px) {
+    .meta-strip,
+    .forms-grid,
+    .cmf-swatches {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .insight-triad,
+    .sketch-layout,
+    .bom-layout,
+    .ortho-grid,
+    .detail-colorway-split,
+    .two-col,
+    .next-prev-bar {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
