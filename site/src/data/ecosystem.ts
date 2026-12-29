@@ -457,7 +457,7 @@ export const PIPELINE_STAGES: PipelineStage[] = [
         url: 'https://www.core77.com',
         tag: 'Career Portfolio Skill',
         desc: {
-          zh: '精选 3–4 个深度完整项目（重过程与取舍逻辑而非堆砌纯效果图），配齐中英双语切换与可打印 PDF 履历。',
+          zh: '精选 3–4 个深度完整项目（重过程与取舍逻辑而非堆砌纯效果图），配齐中英双语切换与可打印 PDF 作品摘要。',
           en: 'Curate 3–4 deep projects showing why alternatives were rejected, backed by interactive 3D + printable PDF.',
         },
       },

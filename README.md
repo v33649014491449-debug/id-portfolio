@@ -53,12 +53,12 @@ python "c:\Users\24478\Desktop\gemini\AI\id-portfolio\scripts\sync_assets.py"
 
 ---
 
-## 3. 如何替换为你自己的作品与个人信息
+## 3. 如何维护并部署作品集
 
-1. **修改个人姓名、院校、经历并导出求职 PDF**：
-   - 编辑 `site/src/components/ResumeView.astro`，启动网站访问 `/resume`（中文）或 `/en/resume`（英文），点击右上角 **「打印 / 导出 PDF 作品集简册」** 即可直接生成排版干净的 A4 PDF。
+1. **导出项目速览 PDF**：
+   - 启动网站访问 `/resume`（中文）或 `/en/resume`（英文；保留旧路径兼容入口），点击右上角 **「打印 / 导出 PDF 作品集简册」** 即可生成项目速览 PDF。此路线不发布个人履历、学历或联系方式。
 2. **接入 Rhino / SolidWorks / Fusion / Plasticity 模型**：
    - 将你的 STEP/OBJ 导入 Blender，为每个子零件添加自定义属性 `part`（字符串）与 `explode`（毫米偏移值，内部零件可附加 `internal = True`），使用 `core.export_glb` 导出 `.glb` 放入 `site/public/models/<slug>.glb`，并在 `site/public/renders/<slug>/` 放置对应渲染图、在 `site/src/data/products.ts` 更新文案即可自动获得全套案例页与实时 3D 爆炸台。
 3. **上线部署**：
    - **Vercel**：导入仓库即可自动识别根目录 `vercel.json` 完成构建发布。
-   - **GitHub Pages**：推送到 GitHub `main` 分支后，在仓库 `Settings -> Pages -> Source` 选择 `GitHub Actions`，`.github/workflows/deploy.yml` 将自动完成打包发布（若部署在子路径 `/<repo>`，只需在 `site/astro.config.mjs` 中取消注释/添加 `base: '/<repo>'`）。
+   - **GitHub Pages**：推送到 GitHub `main` 分支后，在仓库 `Settings -> Pages -> Source` 选择 `GitHub Actions`，再于 Actions 中手动运行 `Deploy Industrial Design Portfolio to GitHub Pages` 工作流（当前为 workflow_dispatch）（若部署在子路径 `/<repo>`，只需在 `site/astro.config.mjs` 中取消注释/添加 `base: '/<repo>'`）。
